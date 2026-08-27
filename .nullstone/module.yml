@@ -4,6 +4,7 @@ friendly_name: Tailscale Subnet Router
 description: Creates a tailscale subnet router to access private resources on a GCP network
 category: app
 subcategory: server
+app_type: packaged
 provider_types:
     - gcp
 platform: tailscale
