@@ -42,7 +42,8 @@ EOF
 
 variable "resource_thresholds" {
   type = object({
-    cpu = number
+    cpu          = number
+    cpu_duration = optional(number, 60)
   })
   default = {
     cpu = 90
@@ -50,7 +51,16 @@ variable "resource_thresholds" {
   description = <<EOF
 Configure CPU utilization alerting for the VM.
 When enabled, a GCP monitoring alert policy is created that notifies the given notification channel when CPU utilization exceeds the configured threshold (0-100).
+
+`cpu_duration` is how long (in seconds) CPU utilization must stay above the threshold before the alert fires.
+It must be a multiple of 60. The default is 60.
+Raise it (e.g. 300) to ignore short bursts: shared-core machine types such as `e2-small` can burst above 100% for a minute or two.
 EOF
+
+  validation {
+    condition     = var.resource_thresholds.cpu_duration >= 60 && var.resource_thresholds.cpu_duration % 60 == 0
+    error_message = "resource_thresholds.cpu_duration must be a multiple of 60 seconds, and at least 60."
+  }
 }
 
 variable "tags" {
